@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IVULES</title>
+    <style>
+      :root {
+        --ink: #10203f;
+        --muted: #5e687d;
+        --line: #d6dce8;
+        --surface: #f5f7fb;
+        --surface-strong: #eef2f8;
+        --panel: #ffffff;
+        --navy: #092458;
+        --navy-2: #0e3575;
+        --sky: #e5edf8;
+        --green: #1f8a70;
+        --amber: #c9861a;
+        --red: #b54444;
+        --shadow: 0 18px 44px rgba(16, 32, 63, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at 14% 18%, rgba(9, 36, 88, 0.08), transparent 26%),
+          linear-gradient(135deg, #f7f9fd 0%, #eef3fa 52%, #f8fafc 100%);
+      }
+
+      main {
+        width: min(880px, calc(100vw - 32px));
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 34px 0;
+        display: grid;
+        align-content: center;
+      }
+
+      .shell {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--line);
+        background: linear-gradient(180deg, #ffffff 0%, #f6f8fc 100%);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        width: 68px;
+        height: 68px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        border-radius: 8px;
+        color: #ffffff;
+        font-weight: 800;
+        letter-spacing: 0;
+        background: var(--navy);
+      }
+
+      /* Firma de derechos reservados (esquina superior derecha) */
+      .signature {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 0 0 auto;
+        margin-left: auto;
+      }
+
+      .signature-text {
+        max-width: 130px;
+        color: var(--muted);
+        font-size: 0.72rem;
+        line-height: 1.3;
+        text-align: right;
+      }
+
+      .signature-text strong {
+        display: block;
+        color: var(--navy);
+        font-weight: 700;
+      }
+
+      .signature-logo {
+        display: block;
+        height: 64px;
+        width: auto;
+        flex: 0 0 auto;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+        line-height: 1.15;
+      }
+
+      .subtitle {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .threshold-pill {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+
+      .threshold-pill strong {
+        color: var(--ink);
+        font-size: 0.95rem;
+      }
+
+      .form-panel {
+        padding: 30px 30px 24px;
+        background: linear-gradient(180deg, #fbfcff 0%, #f5f8fc 100%);
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 1.02rem;
+        line-height: 1.2;
+      }
+
+      .panel-note {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 18px;
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .field-label {
+        color: #172035;
+        font-size: 0.86rem;
+        line-height: 1.2;
+      }
+
+      .field select,
+      .field input[type="number"] {
+        height: 42px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--ink);
+        background: #ffffff;
+        font: inherit;
+        font-weight: 600;
+      }
+
+      .field select:focus,
+      .field input[type="number"]:focus {
+        outline: 2px solid var(--navy-2);
+        outline-offset: 1px;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 22px;
+      }
+
+      button {
+        min-height: 46px;
+        border: 1px solid var(--navy);
+        border-radius: 6px;
+        font: inherit;
+        font-weight: 800;
+        color: var(--navy);
+        background: #ffffff;
+        cursor: pointer;
+        transition:
+          transform 130ms ease,
+          background 130ms ease,
+          color 130ms ease,
+          border-color 130ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        border-color: var(--navy-2);
+      }
+
+      .primary {
+        color: #ffffff;
+        background: var(--navy);
+      }
+
+      .primary:hover {
+        background: var(--navy-2);
+      }
+
+      .result-band {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 210px;
+        align-items: center;
+        gap: 18px;
+        padding: 22px 30px;
+        border-top: 1px solid var(--line);
+        background: linear-gradient(180deg, #ffffff 0%, #f6f8fc 100%);
+      }
+
+      .prob-card {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        min-height: 76px;
+        padding: 14px 20px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffff;
+        box-shadow: 0 8px 18px rgba(16, 32, 63, 0.06);
+      }
+
+      .prob-label {
+        font-size: clamp(1rem, 2vw, 1.25rem);
+        font-weight: 800;
+      }
+
+      .prob-value {
+        color: var(--navy);
+        font-size: clamp(2rem, 5vw, 3.05rem);
+        line-height: 1;
+        font-weight: 900;
+        letter-spacing: 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .risk-meter {
+        display: grid;
+        gap: 8px;
+      }
+
+      .meter-line {
+        position: relative;
+        height: 10px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--green), var(--amber), var(--red));
+      }
+
+      .meter-pin {
+        position: absolute;
+        top: 50%;
+        left: var(--risk-left);
+        width: 18px;
+        height: 18px;
+        transform: translate(-50%, -50%);
+        border: 3px solid #ffffff;
+        border-radius: 50%;
+        background: var(--navy);
+        box-shadow: 0 2px 8px rgba(16, 32, 63, 0.32);
+      }
+
+      .risk-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .risk-state {
+        color: var(--ink);
+        font-weight: 800;
+      }
+
+      .delta {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (max-width: 640px) {
+        main {
+          width: min(100vw - 20px, 720px);
+          padding: 10px 0;
+          align-content: start;
+        }
+
+        .topbar,
+        .panel-head {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .threshold-pill {
+          justify-content: space-between;
+        }
+
+        /* En móvil la firma pasa arriba y alineada a la derecha */
+        .topbar {
+          flex-direction: column-reverse;
+        }
+
+        .signature {
+          margin-left: 0;
+          justify-content: flex-end;
+        }
+
+        .signature-logo {
+          height: 48px;
+        }
+
+        .signature-text {
+          max-width: none;
+        }
+
+        .form-panel,
+        .result-band {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+
+        .fields {
+          grid-template-columns: 1fr;
+        }
+
+        .result-band {
+          grid-template-columns: 1fr;
+        }
+
+        .prob-card {
+          justify-content: space-between;
+          gap: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="shell" aria-label="Panel de predicción de IVU">
+        <header class="topbar">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">IVULES</div>
+            <div>
+              <h1>Predicción de IVU en próxima visita</h1>
+              <p class="subtitle">Formulario clínico para simulación de riesgo</p>
+            </div>
+          </div>
+
+          <div class="signature">
+            <span class="signature-text">
+              Powered by NIDTEC - PINV01-685
+            </span>
+            <img
+              class="signature-logo"
+              src="fpuna.jpg"
+              alt="Logo de la Facultad Politécnica - Universidad Nacional de Asunción"
+            />
+          </div>
+        </header>
+
+        <div class="workspace">
+          <section class="form-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Datos clínicos del paciente</h2>
+                <p class="panel-note">Completa los campos y aplica los ajustes para recalcular la probabilidad estimada.</p>
+              </div>
+            </div>
+
+            <div class="fields" id="fields"></div>
+
+            <div class="actions">
+              <button type="button" id="resetButton">RESTAURAR VALORES</button>
+              <button type="button" class="primary" id="applyButton">APLICAR AJUSTES</button>
+            </div>
+          </section>
+        </div>
+
+        <footer class="result-band">
+          <div class="prob-card" aria-live="polite">
+            <span class="prob-label">Probabilidad de IVU en próxima visita</span>
+            <strong class="prob-value" id="probability">38%</strong>
+          </div>
+          <div class="risk-meter">
+            <div class="meter-line">
+              <span class="meter-pin" id="meterPin"></span>
+            </div>
+            <div class="risk-meta">
+              <span class="risk-state" id="riskState">Riesgo moderado</span>
+              <span class="delta" id="delta">+0.0 pp</span>
+            </div>
+          </div>
+        </footer>
+      </section>
+    </main>
+
+    <script>
+      // Metadatos locales para mostrar etiquetas legibles, tipo de campo y
+      // valor por defecto de cada variable. El backend solo envía la lista
+      // de nombres de columnas (top_features), no esta información.
+      const FEATURE_META = {
+        edad_x: { label: "Edad", type: "numeric", default: 50 },
+        edad: { label: "Edad", type: "numeric", default: 50 },
+        factor_riesgo_antecedentes_ivu_ultimo_anho: {
+          label: "IVU previa (último año)",
+          type: "categorical",
+          default: "SI"
+        },
+        factor_riesgo_antibioticoterapia_ultimos_6m: {
+          label: "Antibioticoterapia últimos 6 m",
+          type: "categorical",
+          default: "NO"
+        },
+        factores_riesgo_litiasis_renal: {
+          label: "Litiasis renal",
+          type: "categorical",
+          default: "NO"
+        },
+        factor_riesgo_leucopenia: {
+          label: "Leucopenia",
+          type: "categorical",
+          default: "NO"
+        },
+        tratamiento_inmunosupresores_is: {
+          label: "Inmunosupresores",
+          type: "categorical",
+          default: "SI"
+        },
+        tratamiento_glucocorticoides: {
+          label: "Uso de corticoides",
+          type: "categorical",
+          default: "SI"
+        },
+        factor_riesgo_menopausia: {
+          label: "Menopausia",
+          type: "categorical",
+          default: "SI"
+        },
+        factor_riesgo_litiasis_renal: {
+          label: "Litiasis renal",
+          type: "categorical",
+          default: "SI"
+        },
+        factor_riesgo_antecedentes_ivu: {
+          label: "Antecedentes de IVU",
+          type: "categorical",
+          default: "SI"
+        },
+        historia_ivu_ultima_visita: {
+          label: "Historia de IVU en última visita",
+          type: "categorical",
+          default: "SI"
+        }
+      };
+
+      const FALLBACK_TOP_FEATURES = Object.keys(FEATURE_META);
+      const FALLBACK_THRESHOLD = 0.759;
+      const FALLBACK_BASE_PROBABILITY = 0.38;
+
+      // Con la app servida por Flask (misma URL/puerto), API_BASE queda vacío
+      // y las rutas /api/... se resuelven contra el propio origen.
+      const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:5000" : "";
+
+      let threshold = FALLBACK_THRESHOLD;
+      let baseProbability = FALLBACK_BASE_PROBABILITY;
+      let factors = [];
+      let defaults = {};
+      let currentValues = {};
+      let requestId = 0;
+      let backendAvailable = true;
+
+      const fieldsEl = document.querySelector("#fields");
+      const probabilityEl = document.querySelector("#probability");
+      const meterPinEl = document.querySelector("#meterPin");
+      const riskStateEl = document.querySelector("#riskState");
+      const deltaEl = document.querySelector("#delta");
+      const panelNoteEl = document.querySelector(".panel-note");
+
+      function metaFor(featureId) {
+        return FEATURE_META[featureId] || { label: featureId, type: "categorical", default: "NO" };
+      }
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+      }
+
+      function buildFactorsFromTopFeatures(topFeatures) {
+        return topFeatures.map((id) => {
+          const meta = metaFor(id);
+          return { id, label: meta.label, type: meta.type };
+        });
+      }
+
+      function renderFields() {
+        fieldsEl.innerHTML = "";
+
+        factors.forEach((factor) => {
+          const wrapper = document.createElement("label");
+          wrapper.className = "field";
+          wrapper.htmlFor = `${factor.id}-input`;
+
+          const label = document.createElement("span");
+          label.className = "field-label";
+          label.textContent = factor.label;
+          wrapper.appendChild(label);
+
+          if (factor.type === "numeric") {
+            const input = document.createElement("input");
+            input.type = "number";
+            input.id = `${factor.id}-input`;
+            input.min = 0;
+            input.max = 120;
+            input.step = 1;
+            input.value = currentValues[factor.id];
+            input.dataset.factor = factor.id;
+            input.addEventListener("input", onFieldChange);
+            wrapper.appendChild(input);
+          } else {
+            const select = document.createElement("select");
+            select.id = `${factor.id}-input`;
+            select.dataset.factor = factor.id;
+
+            ["SI", "NO"].forEach((option) => {
+              const opt = document.createElement("option");
+              opt.value = option;
+              opt.textContent = option;
+              if (currentValues[factor.id] === option) opt.selected = true;
+              select.appendChild(opt);
+            });
+
+            select.addEventListener("change", onFieldChange);
+            wrapper.appendChild(select);
+          }
+
+          fieldsEl.appendChild(wrapper);
+        });
+      }
+
+      function onFieldChange(event) {
+        const factorId = event.target.dataset.factor;
+        const factor = factors.find((item) => item.id === factorId);
+        const value = factor.type === "numeric" ? Number(event.target.value || 0) : event.target.value;
+        currentValues[factorId] = value;
+      }
+
+      function collectFeatures() {
+        return { ...currentValues };
+      }
+
+      function riskLabel(probability) {
+        if (probability >= threshold) return "Riesgo alto";
+        if (probability >= threshold * 0.6) return "Riesgo moderado";
+        return "Riesgo bajo";
+      }
+
+      function drawProbability(probability, referenceProbability, serverRiskState) {
+        const percent = Math.round(probability * 100);
+        const delta = (probability - referenceProbability) * 100;
+
+        probabilityEl.textContent = `${percent}%`;
+        meterPinEl.style.setProperty("--risk-left", `${clamp(probability * 100, 0, 100)}%`);
+        riskStateEl.textContent = serverRiskState || riskLabel(probability);
+        deltaEl.textContent = `${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pp`;
+      }
+
+      async function updateProbability() {
+        const currentRequest = ++requestId;
+
+        try {
+          const response = await fetch(`${API_BASE}/api/predict`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              features: collectFeatures()
+            })
+          });
+
+          const payload = await response.json();
+          if (!response.ok || payload.error) throw new Error(payload.error || "No se pudo calcular");
+          if (currentRequest !== requestId) return;
+
+          backendAvailable = true;
+          drawProbability(Number(payload.probability), Number(payload.baselineProbability), payload.riskState);
+          // panelNoteEl.textContent =
+          //   "Modelo conectado. La probabilidad se calcula con risk_calculator.joblib a partir de los datos ingresados.";
+        } catch (error) {
+          backendAvailable = false;
+          drawProbability(baseProbability, baseProbability, riskLabel(baseProbability));
+          panelNoteEl.textContent =
+            "Sin conexión al backend: no se pudo calcular la probabilidad. Verifica que el servidor Flask esté corriendo.";
+        }
+      }
+
+      async function loadConfig() {
+        try {
+          const response = await fetch(`${API_BASE}/api/config`);
+          if (!response.ok) throw new Error("No se pudo leer la configuración");
+          const payload = await response.json();
+          if (!payload.top_features?.length) throw new Error("Configuración sin variables");
+
+          threshold = Number(payload.threshold);
+          baseProbability = Number(payload.baseProbability);
+          factors = buildFactorsFromTopFeatures(payload.top_features);
+        } catch (error) {
+          threshold = FALLBACK_THRESHOLD;
+          baseProbability = FALLBACK_BASE_PROBABILITY;
+          factors = buildFactorsFromTopFeatures(FALLBACK_TOP_FEATURES);
+        }
+
+        defaults = Object.fromEntries(factors.map((factor) => [factor.id, metaFor(factor.id).default]));
+        currentValues = { ...defaults };
+
+        renderFields();
+        updateProbability();
+      }
+
+      document.querySelector("#resetButton").addEventListener("click", () => {
+        currentValues = { ...defaults };
+        renderFields();
+        updateProbability();
+      });
+
+      document.querySelector("#applyButton").addEventListener("click", () => {
+        updateProbability();
+      });
+
+      loadConfig();
+    </script>
+  </body>
+</html>
