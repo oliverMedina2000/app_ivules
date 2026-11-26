@@ -17,8 +17,11 @@ CORS(app)
 # ============================================
 # Cargar calculadora
 # ============================================
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-calculator = joblib.load("risk_calculator.joblib")
+calculator = joblib.load(
+    os.path.join(BASE_DIR, "risk_calculator.joblib")
+)
 
 model = calculator["model"]
 preprocessor = calculator["preprocessor"]
@@ -68,7 +71,7 @@ threshold = calculator["threshold"]
 # comparten el mismo origen y las rutas /api/... funcionan sin CORS,
 # aunque igual queda habilitado arriba por si lo abres de otra forma.
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 
 
 @app.route("/")
@@ -158,4 +161,8 @@ def predict():
 
 if __name__ == "__main__":
 
-    app.run(debug=True)
+    app.run(
+        host="127.0.0.1",
+        port=8000,
+        debug=False
+    )
