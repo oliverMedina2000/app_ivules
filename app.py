@@ -162,7 +162,7 @@ def predict():
 if __name__ == "__main__":
 
     app.run(
-        host="127.0.0.1",
+        host="192.168.1.71",
         port=8000,
         debug=False
     )

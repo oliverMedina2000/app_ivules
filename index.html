@@ -397,7 +397,7 @@
             </span>
             <img
               class="signature-logo"
-              src="fpuna.jpg"
+              src="/ivules/static/fpuna.jpg"
               alt="Logo de la Facultad Politécnica - Universidad Nacional de Asunción"
             />
           </div>
@@ -504,7 +504,9 @@
 
       // Con la app servida por Flask (misma URL/puerto), API_BASE queda vacío
       // y las rutas /api/... se resuelven contra el propio origen.
-      const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:5000" : "";
+      const API_BASE = window.location.pathname.startsWith("/ivules")
+    ? "/ivules"
+    : "";
 
       let threshold = FALLBACK_THRESHOLD;
       let baseProbability = FALLBACK_BASE_PROBABILITY;
