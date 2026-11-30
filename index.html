@@ -444,6 +444,11 @@
       // valor por defecto de cada variable. El backend solo envía la lista
       // de nombres de columnas (top_features), no esta información.
       const FEATURE_META = {
+        sexo: {
+          label: "Sexo",
+          type: "sex",
+          default: "F"
+        },
         edad_x: { label: "Edad", type: "numeric", default: 50 },
         edad: { label: "Edad", type: "numeric", default: 50 },
         factor_riesgo_antecedentes_ivu_ultimo_anho: {
@@ -495,7 +500,43 @@
           label: "Historia de IVU en última visita",
           type: "categorical",
           default: "SI"
+        },
+        factor_riesgo_infeccion_vaginal: {
+          label: "Infección vaginal",
+          type: "categorical",
+          default: "SI"
+        },
+        factor_riesgo_incontinencia_urinaria: {
+          label: "Incontinencia urinaria",
+          type: "categorical",
+          default: "SI"
+        },
+        factor_riesgo_hiperplasia_prostatica_benigna: {
+          label: "Hiperplasia prostática benigna",
+          type: "categorical",
+          default: "SI"
+        },
+        factor_riesgo_otras_causas_inmunodepresion: {
+          label: "Otras causas de inmunodepresión",
+          type: "categorical",
+          default: "SI"
+        },
+        factor_riesgo_estreñimiento_cronico: {
+          label: "Estreñimiento crónico",
+          type: "categorical",
+          default: "SI"
+        },
+        factor_riesgo_procedimiento_urinario_ginec_previo: {
+          label: "Procedimiento urinario ginecológico previo",
+          type: "categorical",
+          default: "SI"
+        },
+        factor_riesgo_embarazo: {
+          label: "Riesgo de embarazo",
+          type: "categorical",
+          default: "SI"
         }
+        
       };
 
       const FALLBACK_TOP_FEATURES = Object.keys(FEATURE_META);
@@ -524,7 +565,9 @@
       const panelNoteEl = document.querySelector(".panel-note");
 
       function metaFor(featureId) {
-        return FEATURE_META[featureId] || { label: featureId, type: "categorical", default: "NO" };
+        return FEATURE_META[featureId] ||
+          FEATURE_META[String(featureId).toLowerCase()] ||
+          { label: featureId, type: "categorical", default: "NO" };
       }
 
       function clamp(value, min, max) {
@@ -567,7 +610,9 @@
             select.id = `${factor.id}-input`;
             select.dataset.factor = factor.id;
 
-            ["SI", "NO"].forEach((option) => {
+            const options = factor.type === "sex" ? ["F", "M"] : ["SI", "NO"];
+
+            options.forEach((option) => {
               const opt = document.createElement("option");
               opt.value = option;
               opt.textContent = option;
@@ -591,7 +636,22 @@
       }
 
       function collectFeatures() {
-        return { ...currentValues };
+        const features = { ...currentValues };
+
+        // La interfaz muestra F/M, pero el modelo recibe sexo codificado:
+        // M = 1 y F = 0.
+        Object.keys(features).forEach((featureId) => {
+          if (String(featureId).toLowerCase() === "sexo") {
+            const value = String(features[featureId]).trim().toUpperCase();
+            if (value === "M") {
+              features[featureId] = 1;
+            } else if (value === "F") {
+              features[featureId] = 0;
+            }
+          }
+        });
+
+        return features;
       }
 
       function riskLabel(probability) {
