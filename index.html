@@ -282,6 +282,28 @@
         background: var(--navy-2);
       }
 
+      .update-status {
+        display: none;
+        margin-top: 14px;
+        padding: 11px 14px;
+        border: 1px solid #b8dfd2;
+        border-radius: 6px;
+        background: #eef8f4;
+        color: #17664f;
+        font-size: 0.86rem;
+        line-height: 1.4;
+      }
+
+      .update-status.visible {
+        display: block;
+      }
+
+      .update-status.error {
+        border-color: #e7c1c1;
+        background: #fff4f4;
+        color: #9b3030;
+      }
+
       .result-band {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 210px;
@@ -464,6 +486,7 @@
               <button type="button" id="resetButton">RESTAURAR VALORES</button>
               <button type="button" class="primary" id="applyButton">APLICAR AJUSTES</button>
             </div>
+            <div id="updateStatus" class="update-status" role="status" aria-live="polite"></div>
           </section>
         </div>
 
@@ -618,6 +641,18 @@
       const riskStateEl = document.querySelector("#riskState");
       const deltaEl = document.querySelector("#delta");
       const panelNoteEl = document.querySelector(".panel-note");
+      const updateStatusEl = document.querySelector("#updateStatus");
+
+      function showUpdateStatus(message, isError = false) {
+        updateStatusEl.textContent = message;
+        updateStatusEl.classList.add("visible");
+        updateStatusEl.classList.toggle("error", isError);
+      }
+
+      function clearUpdateStatus() {
+        updateStatusEl.textContent = "";
+        updateStatusEl.classList.remove("visible", "error");
+      }
 
       function metaFor(featureId) {
         return FEATURE_META[featureId] ||
@@ -730,6 +765,46 @@
         }
       }
 
+      // Restricciones clínicas según el sexo seleccionado.
+      // Las variables no aplicables se fuerzan a NO y quedan bloqueadas.
+      function syncSexRestrictions() {
+        const sex = String(currentValues.sexo ?? "").trim().toUpperCase();
+        const restrictions = [
+          {
+            features: [
+              "factor_riesgo_menopausia",
+              "factor_riesgo_procedimiento_urinario_ginec_previo",
+              "factor_riesgo_embarazo"
+            ],
+            appliesWhen: sex === "M"
+          },
+          {
+            features: ["factor_riesgo_hiperplasia_prostatica_benigna"],
+            appliesWhen: sex === "F"
+          }
+        ];
+
+        restrictions.forEach(({ features, appliesWhen }) => {
+          features.forEach((featureId) => {
+            const factorExists = factors.some((factor) => factor.id === featureId);
+            if (!factorExists) return;
+
+            const select = document.querySelector(`#${featureId}-input`);
+            if (appliesWhen) {
+              currentValues[featureId] = "NO";
+            }
+
+            if (select) {
+              select.value = String(currentValues[featureId] ?? "NO");
+              select.disabled = appliesWhen;
+              select.title = appliesWhen
+                ? "Esta variable no aplica al sexo seleccionado y permanece en NO."
+                : "";
+            }
+          });
+        });
+      }
+
       function onFieldChange(event) {
         const factorId = event.target.dataset.factor;
         const factor = factors.find((item) => item.id === factorId);
@@ -738,6 +813,10 @@
 
         if (factorId === HISTORY_FEATURE) {
           syncHistoryWeight();
+        }
+
+        if (factorId.toLowerCase() === "sexo") {
+          syncSexRestrictions();
         }
       }
 
@@ -776,7 +855,7 @@
         deltaEl.textContent = `${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pp`;
       }
 
-      async function updateProbability() {
+      async function updateProbability(showAppliedMessage = false) {
         const currentRequest = ++requestId;
 
         try {
@@ -797,6 +876,12 @@
 
           backendAvailable = true;
           drawProbability(Number(payload.probability), Number(payload.baselineProbability), payload.riskState);
+          if (showAppliedMessage) {
+            const probabilityPercent = (Number(payload.probability) * 100).toFixed(1);
+            showUpdateStatus(
+              `Cambios aplicados correctamente. La probabilidad de IVU para la próxima visita se actualizó a ${probabilityPercent}%.`
+            );
+          }
           // panelNoteEl.textContent =
           //   "Modelo conectado. La probabilidad se calcula con risk_calculator.joblib a partir de los datos ingresados.";
         } catch (error) {
@@ -804,6 +889,12 @@
           drawProbability(baseProbability, baseProbability, riskLabel(baseProbability));
           panelNoteEl.textContent =
             "Sin conexión al backend: no se pudo calcular la probabilidad. Verifica que el servidor Flask esté corriendo.";
+          if (showAppliedMessage) {
+            showUpdateStatus(
+              "No se pudieron aplicar los ajustes porque no fue posible actualizar la predicción. Verifica la conexión con el servidor e inténtalo nuevamente.",
+              true
+            );
+          }
         }
       }
 
@@ -835,19 +926,23 @@
 
         renderFields();
         syncHistoryWeight();
+        syncSexRestrictions();
         updateProbability();
       }
 
       document.querySelector("#resetButton").addEventListener("click", () => {
+        clearUpdateStatus();
         currentValues = { ...defaults };
         weightModelA = defaultWeightModelA;
         renderFields();
         syncHistoryWeight();
+        syncSexRestrictions();
         updateProbability();
       });
 
       document.querySelector("#applyButton").addEventListener("click", () => {
-        updateProbability();
+        clearUpdateStatus();
+        updateProbability(true);
       });
 
       loadConfig();
