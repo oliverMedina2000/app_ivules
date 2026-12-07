@@ -547,6 +547,11 @@
           type: "categorical",
           default: "SI"
         },
+        ivus_ultimo_12meses: {
+          label: "IVU en los últimos 12 meses",
+          type: "categorical",
+          default: "SI"
+        },
         factor_riesgo_infeccion_vaginal: {
           label: "Infección vaginal",
           type: "categorical",
@@ -594,7 +599,7 @@
        const API_BASE = window.location.pathname.startsWith("/ivules")
      ? "/ivules"
      : "";
-    //const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+    // const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
 
       let threshold = FALLBACK_THRESHOLD;
       let baseProbability = FALLBACK_BASE_PROBABILITY;
@@ -603,7 +608,7 @@
       let currentValues = {};
       let requestId = 0;
       let backendAvailable = true;
-      const HISTORY_FEATURE = "historia_ivu_ultima_visita";
+      const HISTORY_FEATURE = "ivus_ultimo_12meses";
       let weightModelA = 40;
       let defaultWeightModelA = 40;
 
@@ -704,11 +709,36 @@
       }
 
 
+      function syncHistoryWeight() {
+        const historyIsNo = String(currentValues[HISTORY_FEATURE] ?? "")
+          .trim().toUpperCase() === "NO";
+        const weightInput = document.querySelector("#weightModelA");
+
+        if (historyIsNo) {
+          weightModelA = 0;
+        } else if (weightModelA === 0) {
+          // Al volver de NO a SI, se restaura el peso por defecto.
+          weightModelA = defaultWeightModelA;
+        }
+
+        if (weightInput) {
+          weightInput.value = String(weightModelA);
+          weightInput.disabled = historyIsNo;
+          weightInput.title = historyIsNo
+            ? "El peso del Modelo A es 0% porque la historia basal está marcada como NO."
+            : "Peso del Modelo A en porcentaje.";
+        }
+      }
+
       function onFieldChange(event) {
         const factorId = event.target.dataset.factor;
         const factor = factors.find((item) => item.id === factorId);
         const value = factor.type === "numeric" ? Number(event.target.value || 0) : event.target.value;
         currentValues[factorId] = value;
+
+        if (factorId === HISTORY_FEATURE) {
+          syncHistoryWeight();
+        }
       }
 
       function collectFeatures() {
@@ -755,7 +785,9 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               features: collectFeatures(),
-              weightModelA: weightModelA
+              weightModelA: String(currentValues[HISTORY_FEATURE] ?? "").trim().toUpperCase() === "NO"
+                ? 0
+                : weightModelA
             })
           });
 
@@ -799,8 +831,10 @@
 
         defaults = Object.fromEntries(factors.map((factor) => [factor.id, metaFor(factor.id).default]));
         currentValues = { ...defaults };
+        weightModelA = defaultWeightModelA;
 
         renderFields();
+        syncHistoryWeight();
         updateProbability();
       }
 
@@ -808,6 +842,7 @@
         currentValues = { ...defaults };
         weightModelA = defaultWeightModelA;
         renderFields();
+        syncHistoryWeight();
         updateProbability();
       });
 

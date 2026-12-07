@@ -35,8 +35,16 @@ model = calculator["model"]
 model_A = calculator["model_A"]
 model_A_feature = calculator["model_A_feature"]
 top_features = [c for c in calculator["top_features"] if c != model_A_feature]
-DEFAULT_WEIGHT_MODEL_A = float(calculator.get("weight_model_A", 0.40))
-DEFAULT_WEIGHT_MODEL_B = 1.0 - DEFAULT_WEIGHT_MODEL_A
+# El JOBLIB almacena el peso como fracción (0.40 = 40%).
+# La API y el frontend trabajan en porcentaje (40 = 40%).
+_raw_default_weight_A = float(calculator.get("weight_model_A", 0.40))
+DEFAULT_WEIGHT_MODEL_A = (
+    _raw_default_weight_A * 100.0
+    if 0.0 <= _raw_default_weight_A <= 1.0
+    else _raw_default_weight_A
+)
+DEFAULT_WEIGHT_MODEL_A = float(np.clip(DEFAULT_WEIGHT_MODEL_A, 0.0, 100.0))
+DEFAULT_WEIGHT_MODEL_B = 100.0 - DEFAULT_WEIGHT_MODEL_A
 threshold = float(calculator.get("threshold", 0.5))
 base_probability = float(calculator.get("base_probability", 0.0))
 model_name = calculator.get("model_name", type(model).__name__)
@@ -270,6 +278,14 @@ def predict():
         if not np.isfinite(weight_A_pct) or not 0 <= weight_A_pct <= 100:
             raise ValueError("El peso del Modelo A debe estar entre 0 y 100.")
 
+        # Si la historia basal se marca NO, el Modelo A no participa:
+        # peso A = 0% y peso B = 100%, independientemente del valor enviado.
+        history_value = data["features"].get(model_A_feature, np.nan)
+        history_text = str(history_value).strip().casefold()
+        history_is_no = history_text in {"no", "n", "0", "false"}
+        if history_is_no:
+            weight_A_pct = 0.0
+
         weight_A = weight_A_pct / 100.0
         weight_B = 1.0 - weight_A
 
@@ -278,7 +294,6 @@ def predict():
         p_B = float(model.predict_proba(X_B)[0, list(model.classes_).index(1)])
 
         # Modelo A: únicamente historia_ivu_ultima_visita.
-        history_value = data["features"].get(model_A_feature, np.nan)
         if is_missing(history_value) or history_value == "":
             history_value = np.nan
         X_A = pd.DataFrame([{model_A_feature: history_value}], columns=[model_A_feature])
